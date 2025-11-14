@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Travel Journal — London (Static)</title>
+<meta name="description" content="Static, presentation-ready London itinerary — warm notebook style (HTML + CSS only)." />
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg-1: #fff7f1;
+    --bg-2: #fffaf6;
+    --card: #ffffff;
+    --muted: #7a6b5f;
+    --accent: #ff8a5b;
+    --accent-2: #ffd166;
+    --glass-shadow: 0 18px 40px rgba(21,20,19,0.06);
+    --soft-shadow: 0 8px 24px rgba(21,20,19,0.04);
+    --radius: 14px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 60%);
+    color:#221b17;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+  }
+
+  /* page container */
+  .page { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr; gap:20px; }
+
+  header.top {
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .logo {
+    width:56px; height:56px; border-radius:12px;
+    background: linear-gradient(135deg,var(--accent),#ffb07e);
+    display:grid;place-items:center;color:#fff;font-weight:700;font-family:Montserrat, sans-serif;
+    box-shadow: var(--glass-shadow);
+    transform: rotate(-6deg);
+    font-size:18px;
+  }
+  .title {
+    line-height:1;
+  }
+  .title h1{ margin:0; font-size:20px; font-family:Montserrat, sans-serif; }
+  .title p{ margin:0; color:var(--muted); font-size:13px; }
+
+  /* top controls */
+  .controls { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+
+  .search {
+    display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));
+    border: 1px solid rgba(0,0,0,0.03); box-shadow: var(--soft-shadow);
+    width:360px;
+  }
+  .search svg{ opacity:0.95; }
+  .search input{ border:0; outline:none; font-size:14px; background:transparent; width:100%; color:#2b2623; }
+
+  .btn {
+    border:0; padding:8px 12px; border-radius:10px; font-weight:600; cursor:default;
+    box-shadow: 0 8px 18px rgba(255,138,108,0.08);
+  }
+  .btn.day { background: linear-gradient(180deg,var(--accent),#ff6b40); color:#fff; }
+  .btn.export { background: linear-gradient(180deg,var(--accent-2),#ffb86b); color:#402207; }
+  .btn.ghost { background:transparent; border:1px solid rgba(0,0,0,0.04); color:var(--muted); box-shadow:none; }
+
+  /* layout */
+  main.grid {
+    display:grid; grid-template-columns:320px 1fr; gap:24px; margin-top:6px;
+  }
+  @media (max-width:920px){
+    main.grid{ grid-template-columns: 1fr; }
+    .sidebar{ order:2 }
+    .content{ order:1 }
+    .search{ width:170px; }
+  }
+
+  /* sidebar */
+  .sidebar {
+    background: linear-gradient(180deg, #fffdf8, #fffefb);
+    border-radius: var(--radius); padding:14px; box-shadow: var(--glass-shadow);
+    border:1px solid rgba(0,0,0,0.03); position:relative; overflow:hidden;
+  }
+  .tape { position:absolute; left:18px; top:-8px; width:80px; height:32px; background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.35)); transform:rotate(-6deg); border-radius:6px; display:grid; place-items:center; color:#6b3b2a; font-weight:700; font-size:12px; box-shadow:0 8px 18px rgba(0,0,0,0.06); }
+  .days-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .days-header strong{ font-family:Montserrat, sans-serif; }
+  .days { display:flex; flex-direction:column; gap:10px; max-height:56vh; overflow:auto; padding-right:6px; }
+
+  /* day card */
+  .day-card {
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:10px; border-radius:12px; background:#fff; border:1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 6px 18px rgba(16,24,40,0.02);
+  }
+  .day-card[aria-current="true"]{ border-left:6px solid rgba(255,122,89,0.2); background: linear-gradient(180deg,#fff9f6,#fffefc); }
+  .day-meta { display:flex; flex-direction:column; gap:4px; text-align:left; }
+  .day-meta .title { font-weight:700; font-size:14px; }
+  .day-meta .date { color:var(--muted); font-size:12px; }
+
+  .day-actions { display:flex; gap:8px; align-items:center; }
+  .day-actions button { width:36px; height:36px; border-radius:8px; border:1px solid rgba(0,0,0,0.04); background:transparent; cursor:default; display:grid; place-items:center; }
+
+  /* sidebar footer */
+  .side-footer { margin-top:12px; display:flex; gap:8px; }
+  .side-footer button { flex:1; padding:10px; border-radius:10px; border:1px solid rgba(0,0,0,0.04); background:transparent; cursor:default; }
+
+  /* main content */
+  .content {
+    background: linear-gradient(180deg, #fffdf8, #fffefc);
+    border-radius: var(--radius); padding:20px; box-shadow: var(--glass-shadow); border:1px solid rgba(0,0,0,0.03);
+    min-height:420px;
+  }
+  .content .meta { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .pill { padding:10px 14px; border-radius:999px; border:1px dashed rgba(0,0,0,0.06); background:transparent; font-weight:600; }
+  .pill.date { display:inline-flex; gap:8px; align-items:center; }
+
+  .small-ghost { padding:8px 10px; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:transparent; color:var(--muted); cursor:default; }
+
+  .add-activity-line { margin:12px 0; color:var(--muted); font-weight:600; display:flex; gap:8px; align-items:center; }
+
+  /* activity card */
+  .activity { display:flex; gap:12px; align-items:flex-start; padding:14px; border-radius:12px; background: linear-gradient(180deg,#fff,#fff6f3); border:1px solid rgba(255,200,170,0.06); box-shadow:0 8px 30px rgba(255,122,89,0.03); margin-bottom:12px; }
+  .activity .icon { width:44px; height:44px; border-radius:10px; display:grid; place-items:center; background: linear-gradient(120deg,#fff,#fffefb); border:1px dashed rgba(0,0,0,0.03); }
+  .activity .left { flex:1; }
+  .activity .top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .activity .title { font-weight:700; font-size:16px; }
+  .activity .time { color:var(--accent-2); font-weight:700; }
+  .activity .loc { color:var(--muted); font-size:13px; margin-top:6px; }
+  .activity .notes { color:#6b4a3c; font-size:13px; margin-top:8px; }
+
+  .activity .actions { display:flex; gap:8px; align-items:center; }
+  .action-btn { width:38px; height:34px; border-radius:8px; border:1px solid rgba(0,0,0,0.04); background:transparent; display:grid; place-items:center; cursor:default; }
+
+  /* printable summary */
+  .print-summary { margin-top:18px; padding:12px; background:#fff; border-radius:10px; border:1px solid rgba(0,0,0,0.04); color:#2b2623; }
+  .print-summary h4 { margin:0 0 10px 0; font-family:Montserrat, sans-serif; }
+  .print-summary p{ margin:6px 0; color:var(--muted); font-size:14px; }
+
+  /* subtle hover visuals (presentational) */
+  .day-card:hover, .activity:hover { transform: translateY(-4px); transition: transform .18s ease; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <!-- header -->
+    <header class="top" role="banner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">TJ</div>
+        <div class="title">
+          <h1>Travel Journal</h1>
+          <p>A warm, colorful itinerary — London edition ✈️</p>
+        </div>
+      </div>
+
+      <div class="controls" role="region" aria-label="Top controls">
+        <div class="search" role="search" aria-label="Search activities (static)">
+          <!-- search icon -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l4.99 5L20.49 19l-5-5zM11 15a4 4 0 110-8 4 4 0 010 8z" fill="#ff7a59"/>
+          </svg>
+          <input type="text" placeholder="Search activities..." aria-hidden="true" />
+        </div>
+
+        <button class="btn day" aria-hidden="true">+ Day</button>
+        <button class="btn export" aria-hidden="true">Export</button>
+        <button class="btn ghost" aria-hidden="true">Import</button>
+      </div>
+    </header>
+
+    <!-- main layout -->
+    <main class="grid" role="main">
+
+      <!-- sidebar -->
+      <aside class="sidebar" role="complementary" aria-label="Days">
+        <div class="tape" aria-hidden="true">LONDON</div>
+
+        <div class="days-header">
+          <strong>Days</strong>
+          <span style="color:var(--muted); font-size:13px">Your plan</span>
+        </div>
+
+        <nav class="days" role="navigation" aria-label="Days list">
+          <div class="day-card" aria-current="true">
+            <div class="day-meta">
+              <div class="title">Arrival — London</div>
+              <div class="date">2025-12-12</div>
+            </div>
+            <div class="day-actions">
+              <button aria-hidden="true" title="duplicate">⧉</button>
+              <button aria-hidden="true" title="delete">✖</button>
+            </div>
+          </div>
+
+          <div class="day-card">
+            <div class="day-meta">
+              <div class="title">Explore — Central London</div>
+              <div class="date">2025-12-13</div>
+            </div>
+            <div class="day-actions">
+              <button aria-hidden="true" title="duplicate">⧉</button>
+              <button aria-hidden="true" title="delete">✖</button>
+            </div>
+          </div>
+        </nav>
+
+        <div class="side-footer" aria-hidden="true">
+          <button>Reset</button>
+          <button>Print</button>
+        </div>
+      </aside>
+
+      <!-- content -->
+      <section class="content" aria-label="Selected day details">
+        <div class="meta">
+          <div class="pill" role="status">Arrival — London</div>
+          <div class="pill date">2025-12-12</div>
+          <button class="small-ghost" aria-hidden="true">Save</button>
+          <button class="small-ghost" aria-hidden="true">Clear activities</button>
+        </div>
+
+        <div class="add-activity-line">
+          <strong style="color:#40302a">Add activity</strong>
+          <span style="color:var(--muted); font-weight:600;">✍️ (static)</span>
+        </div>
+
+        <!-- activity 1 -->
+        <article class="activity" aria-label="Check-in & tea break">
+          <div class="icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2l2.9 6.3L21 9.2l-5 4.1L17 21l-5-3.1L7 21l1-7.7-5-4.1 6.1-0.9L12 2z" fill="#ffd166"/>
+            </svg>
+          </div>
+
+          <div class="left">
+            <div class="top">
+              <div style="display:flex;flex-direction:column;">
+                <div class="title">Check-in & tea break</div>
+                <div class="loc">London Hotel — London Bridge area</div>
+              </div>
+              <div class="time">14:00</div>
+            </div>
+            <div class="notes">Drop luggage early if possible. Quick walk to nearby viewpoints.</div>
+          </div>
+
+          <div class="actions" aria-hidden="true">
+            <div class="action-btn" title="move up">↑</div>
+            <div class="action-btn" title="move down">↓</div>
+            <div class="action-btn" title="edit">✎</div>
+            <div class="action-btn" title="delete">✖</div>
+          </div>
+        </article>
+
+        <!-- activity 2 -->
+        <article class="activity" aria-label="London Eye at sunset">
+          <div class="icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" fill="#ffd166"/>
+            </svg>
+          </div>
+
+          <div class="left">
+            <div class="top">
+              <div style="display:flex;flex-direction:column;">
+                <div class="title">London Eye at sunset</div>
+                <div class="loc">Southbank — London Eye</div>
+              </div>
+              <div class="time">17:30</div>
+            </div>
+            <div class="notes">Book timed tickets in advance for best skyline photos.</div>
+          </div>
+
+          <div class="actions" aria-hidden="true">
+            <div class="action-btn" title="move up">↑</div>
+            <div class="action-btn" title="move down">↓</div>
+            <div class="action-btn" title="edit">✎</div>
+            <div class="action-btn" title="delete">✖</div>
+          </div>
+        </article>
+
+        <!-- printable summary -->
+        <div class="print-summary" aria-hidden="true">
+          <h4>Printable summary — Arrival — London (2025-12-12)</h4>
+          <p>14:00 — Check-in & tea break (London Hotel — London Bridge area)</p>
+          <p>17:30 — London Eye at sunset (Southbank)</p>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+</body>
+</html>
